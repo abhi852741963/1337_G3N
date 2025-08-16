@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leet Speak Generator</title>
+  <style>
+    :root{
+      --bg: #0f1226; /* deep indigo */
+      --panel: #161a36;
+      --ink: #e8ebff;
+      --muted: #9aa3ff;
+      --accent: #6ae3ff; /* cyan */
+      --accent-2:#a78bfa; /* purple */
+      --good:#7CFC00;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font: 16px/1.4 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial; background: radial-gradient(1200px 800px at 80% -10%, rgba(106,227,255,.15), transparent 60%), var(--bg); color:var(--ink);
+    }
+    header{
+      padding: 24px 16px 8px; text-align:center;
+    }
+    h1{margin:0; font-weight:800; letter-spacing:.3px}
+    .sub{color:var(--muted); margin-top:6px; font-size:.95rem}
+    .wrap{max-width:1100px; margin: 18px auto 40px; padding:0 16px}
+
+    .grid{
+      display:grid; gap:16px; grid-template-columns: 1fr; align-items: start;
+    }
+    @media (min-width: 980px){ .grid{ grid-template-columns: 1fr 1fr; } }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.12); border-radius:18px; padding:16px; box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+
+    textarea, input[type="text"]{
+      width:100%; min-height:220px; resize:vertical; background:#0c0f24; color:var(--ink); border:1px solid rgba(255,255,255,.14); border-radius:14px; padding:12px 14px; outline:none; transition:border .2s, box-shadow .2s; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    textarea:focus{ border-color: var(--accent); box-shadow: 0 0 0 3px rgba(106,227,255,.18); }
+
+    .controls{ display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:10px; margin-top:10px }
+    @media (min-width:680px){ .controls{ grid-template-columns: repeat(4,minmax(0,1fr)); } }
+
+    label{font-size:.9rem; color:var(--muted); display:block; margin-bottom:6px}
+    select,
+    .range,
+    .toggle,
+    .btn{
+      width:100%; background:#0c0f24; color:var(--ink); border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:10px 12px; outline:none; cursor:pointer; transition: transform .05s ease, border .2s, box-shadow .2s;
+    }
+    select:focus, .range:focus, .toggle:focus, .btn:focus{ border-color: var(--accent); box-shadow: 0 0 0 3px rgba(106,227,255,.18); }
+    .btn.primary{ background: linear-gradient(90deg, var(--accent), var(--accent-2)); color:#001018; font-weight:700; border:none }
+    .btn:active{ transform: translateY(1px) }
+
+    .row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+    .row > *{ flex: 1 1 auto }
+
+    .badge{
+      display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border:1px solid rgba(255,255,255,.12); border-radius:999px; color:var(--accent); background:rgba(106,227,255,.08); font-size:.8rem; margin-left:6px
+    }
+
+    .mini{ font-size:.8rem; color:var(--muted) }
+
+    .out-meta{ display:flex; justify-content:space-between; align-items:center; margin:6px 0 8px }
+    .stat{ font-size:.85rem; color:var(--muted) }
+    .stat strong{ color:var(--ink) }
+    code.kbd{ background:#0008; padding:2px 6px; border-radius:6px; border:1px solid #333 }
+
+    footer{ text-align:center; color:var(--muted); padding:24px 16px 40px }
+    a{ color:var(--accent) }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Leet Speak Generator <span class="badge" title="Converts text → 1337">1337</span></h1>
+    <div class="sub">Type on the left. Get 1337 on the right. Choose a style and randomness.</div>
+  </header>
+
+  <div class="wrap">
+    <div class="grid">
+      <!-- INPUT -->
+      <section class="card">
+        <label for="src">Input Text</label>
+        <textarea id="src" placeholder="Type your message here...&#10;Example: The black mamba mentality."></textarea>
+
+        <div class="controls" style="margin-top:12px">
+          <div>
+            <label for="preset">Style Preset</label>
+            <select id="preset" title="Choose substitution set">
+              <option value="basic">Basic (4, 3, 1, 0, 5, 7)</option>
+              <option value="extended">Extended (+8, 6, 2, etc.)</option>
+              <option value="symbolic">Symbolic (|\|, /\\/, { }, etc.)</option>
+              <option value="mix">Mix (smart combine)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="randomness">Randomness <span class="mini" id="randLabel">0%</span></label>
+            <input id="randomness" class="range" type="range" min="0" max="100" step="5" value="0" />
+          </div>
+
+          <div>
+            <label for="caseMode">Case</label>
+            <select id="caseMode">
+              <option value="keep">Keep</option>
+              <option value="upper">UPPER</option>
+              <option value="lower">lower</option>
+              <option value="mOcKiNg">mOcKiNg</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="spacing">Extras</label>
+            <select id="extras">
+              <option value="none">None</option>
+              <option value="spaced">Insert thin spaces</option>
+              <option value="salt">Add mild symbol salt</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="clearBtn" title="Clear input">Clear</button>
+          <button class="btn" id="exampleBtn" title="Paste an example">Example</button>
+        </div>
+      </section>
+
+      <!-- OUTPUT -->
+      <section class="card">
+        <div class="out-meta">
+          <div class="stat">Length: <strong id="len">0</strong></div>
+          <div class="stat">Readability: <strong id="read">Easy</strong></div>
+        </div>
+        <label for="dst">Leet Output</label>
+        <textarea id="dst" placeholder="1337 output will appear here..." readonly></textarea>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="copyBtn">Copy <span class="mini">(Ctrl/Cmd + C)</span></button>
+          <button class="btn primary" id="swapBtn">Swap ↔ Convert</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    Tip: Select <code class="kbd">Mix</code> + a little randomness for natural-looking 1337.
+  </footer>
+
+  <script>
+    // --- Leet dictionaries ---
+    const maps = {
+      basic: {
+        A:['4'], B:['B'], C:['C'], D:['D'], E:['3'], F:['F'], G:['G'], H:['H'], I:['1'], J:['J'], K:['K'], L:['1','L'], M:['M'], N:['N'], O:['0'], P:['P'], Q:['Q'], R:['R'], S:['5'], T:['7'], U:['U'], V:['V'], W:['W'], X:['X'], Y:['Y'], Z:['2']
+      },
+      extended: {
+        A:['4','/\\','@'], B:['8','|3','ß'], C:['(','<','['], D:['|)','[)','|>'], E:['3'], F:['|=','ph'], G:['6','9'], H:['#','|-|'], I:['1','!','|'], J:['_|',')_'], K:['|<','|{'], L:['1','|_'], M:['/\\/\\','/\\/','^^'], N:['|\\|','/\\/'], O:['0','()','°'], P:['|*','|o','|>'], Q:['0,','(,)'], R:['|2','12'], S:['5','$'], T:['7','+'], U:['|_|','\/'], V:['\\/'], W:['\\/\\/','vv'], X:['><','}{'], Y:['`/','j'], Z:['2','7_']
+      },
+      symbolic: {
+        A:['/\\','4','^'], B:['|3','8'], C:['{','<','('], D:['|)'], E:['€','3'], F:['|='], G:['(,','&','6'], H:['|-|','#'], I:['|','!','1'], J:['_,'], K:['|<'], L:['|_'], M:['/\\/\\'], N:['|\\|'], O:['()','0'], P:['|>'], Q:['()_'], R:['|2'], S:['$','5'], T:['+','7'], U:['|_|'], V:['\\/'], W:['\\/\\/'], X:['}{','*'], Y:['`/'], Z:['~/_']
+      }
+    };
+
+    // Helper: pick from array by randomness weight
+    function pick(arr, rand){
+      if(!arr || arr.length === 0) return '';
+      if(rand <= 0 || arr.length === 1) return arr[0];
+      const idx = Math.min(arr.length-1, Math.floor(Math.random() * (1 + (arr.length-1) * (rand/100))));
+      return arr[idx];
+    }
+
+    const src = document.getElementById('src');
+    const dst = document.getElementById('dst');
+    const preset = document.getElementById('preset');
+    const randSlider = document.getElementById('randomness');
+    const randLabel = document.getElementById('randLabel');
+    const caseMode = document.getElementById('caseMode');
+    const extras = document.getElementById('extras');
+    const lenEl = document.getElementById('len');
+    const readEl = document.getElementById('read');
+
+    const copyBtn = document.getElementById('copyBtn');
+    const swapBtn = document.getElementById('swapBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const exampleBtn = document.getElementById('exampleBtn');
+
+    randSlider.addEventListener('input', ()=>{
+      randLabel.textContent = `${randSlider.value}%`;
+      convert();
+    });
+    preset.addEventListener('change', convert);
+    caseMode.addEventListener('change', convert);
+    extras.addEventListener('change', convert);
+
+    function computeReadability(level){
+      const v = Number(level);
+      if (v <= 10) return 'Easy';
+      if (v <= 40) return 'Medium';
+      if (v <= 70) return 'Hard';
+      return 'Very Hard';
+    }
+
+    function mockCase(s){
+      let out = '';
+      let upper = true;
+      for(const ch of s){
+        if(/[a-z]/i.test(ch)){
+          out += upper ? ch.toUpperCase() : ch.toLowerCase();
+          upper = !upper;
+        } else out += ch;
+      }
+      return out;
+    }
+
+    function applyCase(s, mode){
+      if(mode === 'upper') return s.toUpperCase();
+      if(mode === 'lower') return s.toLowerCase();
+      if(mode === 'mOcKiNg') return mockCase(s);
+      return s; // keep
+    }
+
+    function addExtras(s){
+      const mode = extras.value;
+      if(mode === 'spaced'){
+        return s.split('').join('\u2009'); // thin space
+      }
+      if(mode === 'salt'){
+        // sprinkle a few symbols at word boundaries
+        return s.replace(/\b/g, ()=> Math.random() < 0.15 ? ['*','~','^','`','•'][Math.floor(Math.random()*5)] : '');
+      }
+      return s;
+    }
+
+    function getMap(){
+      const p = preset.value;
+      if(p === 'mix'){
+        // merge all maps, avoid duplicates while keeping arrays
+        const base = {};
+        for(const m of [maps.basic, maps.extended, maps.symbolic]){
+          for(const [k, arr] of Object.entries(m)){
+            base[k] ??= [];
+            for(const v of arr){ if(!base[k].includes(v)) base[k].push(v); }
+          }
+        }
+        return base;
+      }
+      return maps[p];
+    }
+
+    function toLeet(text){
+      const dict = getMap();
+      const rand = Number(randSlider.value);
+      let result = '';
+      for(const ch of text){
+        const upper = ch.toUpperCase();
+        if(dict[upper]){
+          result += pick(dict[upper], rand);
+        } else {
+          result += ch;
+        }
+      }
+      return result;
+    }
+
+    function convert(){
+      const input = src.value;
+      let leet = toLeet(input);
+      leet = applyCase(leet, caseMode.value);
+      leet = addExtras(leet);
+      dst.value = leet;
+      lenEl.textContent = leet.length;
+      readEl.textContent = computeReadability(randSlider.value);
+    }
+
+    // Debounce input typing for performance on large texts
+    let t;
+    src.addEventListener('input', ()=>{ cancelAnimationFrame(t); t = requestAnimationFrame(convert); });
+
+    copyBtn.addEventListener('click', async ()=>{
+      try{
+        await navigator.clipboard.writeText(dst.value);
+        copyBtn.textContent = 'Copied!';
+        copyBtn.style.background = 'linear-gradient(90deg, var(--good), #baff9e)';
+        copyBtn.style.color = '#001800';
+        setTimeout(()=>{
+          copyBtn.textContent = 'Copy (Ctrl/Cmd + C)';
+          copyBtn.removeAttribute('style');
+        }, 1100);
+      }catch(e){
+        alert('Clipboard blocked. Select the text and press Ctrl/Cmd + C.');
+      }
+    });
+
+    swapBtn.addEventListener('click', ()=>{
+      const tmp = src.value;
+      src.value = dst.value;
+      dst.value = tmp;
+      convert();
+    });
+
+    clearBtn.addEventListener('click', ()=>{ src.value=''; convert(); src.focus(); });
+
+    exampleBtn.addEventListener('click', ()=>{
+      src.value = 'Work hard in silence, let success make the noise.';
+      preset.value = 'mix';
+      randSlider.value = 35; randLabel.textContent = '35%';
+      caseMode.value = 'keep';
+      extras.value = 'none';
+      convert();
+    });
+
+    // keyboard shortcuts
+    document.addEventListener('keydown', (e)=>{
+      if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b'){ // boost randomness
+        e.preventDefault();
+        randSlider.value = Math.min(100, Number(randSlider.value)+10);
+        randLabel.textContent = `${randSlider.value}%`;
+        convert();
+      }
+      if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l'){ // low randomness
+        e.preventDefault();
+        randSlider.value = Math.max(0, Number(randSlider.value)-10);
+        randLabel.textContent = `${randSlider.value}%`;
+        convert();
+      }
+    });
+
+    // initial render
+    convert();
+  </script>
+</body>
+</html>
